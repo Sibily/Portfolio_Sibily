@@ -221,8 +221,11 @@ h3 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
 
 #hero-canvas {
   width: 340px;
-  height: 604px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1080 / 1920;
   display: block;
+  margin: 0 auto;
 }
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
@@ -952,7 +955,8 @@ h3 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
   .contact-grid { grid-template-columns: 1fr; gap: var(--sp-12); }
   .form-row { grid-template-columns: 1fr; }
 
-  .section { padding: var(--sp-16) 0; }
+  .section { padding: var(--sp-12) 0; }
+  .hero-name { font-size: 3.2rem; }
 }
 
 @media (max-width: 480px) {

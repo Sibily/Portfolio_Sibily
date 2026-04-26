@@ -650,8 +650,9 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 /* ── Section Stacking / Pinning Animation ── */
 document.fonts.ready.then(() => {
   var panels = gsap.utils.toArray(".section");
-  // Include all .section elements, so the last one (Contact) pins and shrinks
-  // allowing the updated full-screen footer to scroll over it as the finale.
+
+  // Determine scroll distance based on device (mobile needs to be snappier)
+  const isMobile = window.innerWidth <= 1024;
 
   panels.forEach((panel) => {
     // Dynamically wrap section contents in .section-inner
@@ -688,30 +689,35 @@ document.fonts.ready.then(() => {
     let windowHeight = window.innerHeight;
     let difference = panelHeight - windowHeight;
     
-    // If the panel is taller than the screen, add margin-bottom 
-    // to push the next section down. This forces the user to fake-scroll 
-    // the current panel all the way to the bottom before the next section overlaps!
-    if (difference > 0) {
+    // If the panel is taller than the screen, add margin-bottom on desktop
+    // to push the next section down so we can fake-scroll.
+    // On mobile, we skip this to ensure 100% snappiness and no dead space.
+    if (!isMobile && difference > 0) {
       panel.style.marginBottom = difference + "px";
     }
+    
+    let totalScroll = isMobile ? windowHeight * 0.6 : (difference + windowHeight);
     
     let tl = gsap.timeline({
       scrollTrigger: {
         trigger: panel,
         start: "top top",
-        end: () => `+=${difference + windowHeight}`,
+        end: () => `+=${totalScroll}`,
         pinSpacing: false,
         pin: true,
-        scrub: true
+        scrub: isMobile ? 0.3 : true
       }
     });
     
-    // Phase 1: Fake scroll the overflowing inner content
-    if (difference > 0) {
+    // On desktop, we fake-scroll. On mobile, we skip to keep it instant.
+    if (!isMobile && difference > 0) {
       tl.to(innerpanel, {y: -difference, duration: difference, ease: "none"});
     }
     
-    // Phase 2: Scale down and fade while the next section scrolls up over it
-    tl.fromTo(panel, {scale: 1, opacity: 1}, {scale: 0.85, opacity: 0, duration: windowHeight});
+    tl.fromTo(panel, {scale: 1, opacity: 1}, {
+      scale: isMobile ? 0.96 : 0.85, 
+      opacity: 0, 
+      duration: isMobile ? totalScroll : windowHeight
+    });
   });
 });
